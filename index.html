@@ -1,445 +1,477 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RENDEZ-VOUS SUR DISCORD - 24 Décembre</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Cinzel (épique/sombre) & Orbitron (futuriste) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Orbitron:wght@600;800;900&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-    <style>
-        /* Variables et base */
-        :root {
-            --crimson: #ff1e1e;
-            --dark-red: #8a0000;
-            --bg-black: #050202;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rendez-vous sur Discord — 24 Décembre</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Orbitron:wght@600;800&display=swap');
 
-        body, html {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background-color: var(--bg-black);
-            color: #fff;
-            font-family: 'Inter', sans-serif;
-        }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
 
-        /* Arrière-plan avec l'image du monstre */
-        .bg-monster {
-            position: fixed;
-            inset: 0;
-            background-image: url('33993.jpg');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            z-index: 0;
-            /* Assombrissement et léger zoom respiratoire */
-            filter: brightness(0.45) contrast(1.15) saturate(1.1);
-            animation: slowBreath 18s ease-in-out infinite alternate;
-        }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #050202;
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+    }
 
-        /* Fallback visuel si l'image locale n'est pas encore à côté du HTML */
-        .bg-vignette {
-            position: fixed;
-            inset: 0;
-            background: radial-gradient(circle at center, rgba(138, 0, 0, 0.15) 0%, rgba(5, 0, 0, 0.78) 85%, rgba(0, 0, 0, 0.95) 100%);
-            z-index: 1;
-            pointer-events: none;
-        }
+    /* Fond avec l'image du monstre */
+    .bg-image {
+      position: fixed;
+      inset: 0;
+      background: url('33993.jpg') center center / cover no-repeat;
+      filter: brightness(0.65) contrast(1.15);
+      z-index: 0;
+      animation: pulseBg 6s ease-in-out infinite alternate;
+    }
 
-        @keyframes slowBreath {
-            0% { transform: scale(1); }
-            100% { transform: scale(1.06); }
-        }
+    @keyframes pulseBg {
+      from { transform: scale(1); filter: brightness(0.6) contrast(1.15); }
+      to { transform: scale(1.04); filter: brightness(0.75) contrast(1.25); }
+    }
 
-        /* Canvas pour éclairs et braises */
-        #fx-canvas {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 2;
-            pointer-events: none;
-        }
+    /* Voile sombre pour faire ressortir le texte */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(20, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.85) 100%);
+      z-index: 1;
+    }
 
-        /* Overlay de flash lumineux rouge lors d'un éclair */
-        #lightning-flash {
-            position: fixed;
-            inset: 0;
-            background: radial-gradient(circle at 60% 30%, rgba(255, 30, 30, 0.35), rgba(138, 0, 0, 0.15), transparent 70%);
-            opacity: 0;
-            z-index: 3;
-            pointer-events: none;
-            transition: opacity 0.08s ease-out;
-        }
+    /* Flash d'éclair */
+    #flash {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 25, 25, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 2;
+      transition: opacity 0.12s ease-out;
+    }
 
-        /* Typographies et effets néon */
-        .font-epic {
-            font-family: 'Cinzel', serif;
-        }
+    /* Canvas éclairs et braises */
+    canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
 
-        .font-timer {
-            font-family: 'Orbitron', sans-serif;
-        }
+    /* Contenu principal */
+    .container {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
 
-        .neon-title {
-            text-shadow:
-                0 0 10px rgba(255, 30, 30, 0.9),
-                0 0 25px rgba(255, 30, 30, 0.6),
-                0 0 50px rgba(138, 0, 0, 0.8),
-                0 4px 12px rgba(0, 0, 0, 0.95);
-        }
+    h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.8rem, 4.5vw, 3.8rem);
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #ffecec;
+      text-shadow:
+        0 0 10px #ff0000,
+        0 0 25px #cc0000,
+        0 0 50px #990000;
+      margin-bottom: 12px;
+    }
 
-        .neon-number {
-            text-shadow:
-                0 0 12px rgba(255, 30, 30, 0.95),
-                0 0 30px rgba(255, 30, 30, 0.7),
-                0 0 55px rgba(138, 0, 0, 0.85);
-        }
+    .subtitle {
+      font-size: clamp(0.9rem, 2vw, 1.3rem);
+      letter-spacing: 0.2em;
+      color: #ff9999;
+      text-shadow: 0 0 10px rgba(255, 0, 0, 0.7);
+      margin-bottom: 40px;
+      text-transform: uppercase;
+    }
 
-        /* Boîtes du compte à rebours */
-        .timer-card {
-            background: linear-gradient(145deg, rgba(20, 4, 4, 0.72), rgba(5, 0, 0, 0.86));
-            border: 1px solid rgba(255, 30, 30, 0.38);
-            box-shadow:
-                0 0 20px rgba(138, 0, 0, 0.35),
-                inset 0 0 18px rgba(255, 30, 30, 0.12);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-        }
+    /* Compte à rebours */
+    #countdown {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px;
+    }
 
-        .timer-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(255, 30, 30, 0.85);
-            box-shadow:
-                0 0 28px rgba(255, 30, 30, 0.55),
-                inset 0 0 22px rgba(255, 30, 30, 0.22);
-        }
+    .time-box {
+      background: rgba(10, 0, 0, 0.72);
+      border: 1px solid rgba(255, 40, 40, 0.6);
+      box-shadow: 0 0 20px rgba(255, 0, 0, 0.35), inset 0 0 12px rgba(255, 0, 0, 0.2);
+      border-radius: 10px;
+      padding: 18px 22px;
+      min-width: 110px;
+      backdrop-filter: blur(4px);
+    }
 
-        /* Animation de pulsation pour le message final */
-        @keyframes epicPulse {
-            0%, 100% {
-                transform: scale(1);
-                text-shadow: 0 0 18px #ff1e1e, 0 0 40px #ff1e1e, 0 0 70px #8a0000;
-            }
-            50% {
-                transform: scale(1.04);
-                text-shadow: 0 0 28px #ff4d4d, 0 0 60px #ff1e1e, 0 0 100px #ff0000;
-            }
-        }
+    .time-box span {
+      display: block;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      color: #ff3b3b;
+      text-shadow: 0 0 15px rgba(255, 0, 0, 0.9);
+    }
 
-        .animate-epic-pulse {
-            animation: epicPulse 1.4s ease-in-out infinite;
-        }
+    .time-box small {
+      display: block;
+      margin-top: 6px;
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      color: #ffcccc;
+      text-transform: uppercase;
+    }
 
-        /* Ligne de scan subtile pour l'ambiance sombre */
-        .scanlines {
-            position: fixed;
-            inset: 0;
-            background: repeating-linear-gradient(
-                to bottom,
-                transparent 0px,
-                transparent 3px,
-                rgba(0, 0, 0, 0.14) 4px
-            );
-            z-index: 4;
-            pointer-events: none;
-        }
-    </style>
+    /* Bouton de révélation */
+    #reveal-section {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      animation: fadeIn 1s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .reveal-btn {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1rem, 2.5vw, 1.4rem);
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #fff;
+      background: linear-gradient(135deg, #990000 0%, #ff1a1a 50%, #660000 100%);
+      border: 2px solid #ff6666;
+      padding: 18px 38px;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(255, 0, 0, 0.8), 0 0 50px rgba(255, 0, 0, 0.4);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      animation: pulseBtn 1.8s infinite;
+    }
+
+    .reveal-btn:hover {
+      transform: scale(1.06);
+      box-shadow: 0 0 35px rgba(255, 40, 40, 1), 0 0 70px rgba(255, 0, 0, 0.7);
+    }
+
+    @keyframes pulseBtn {
+      0%, 100% { box-shadow: 0 0 20px rgba(255, 0, 0, 0.7); }
+      50% { box-shadow: 0 0 40px rgba(255, 40, 40, 1), 0 0 65px rgba(255, 0, 0, 0.6); }
+    }
+
+    /* Modale plein écran YouTube */
+    #video-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.96);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    #video-modal.active {
+      display: flex;
+    }
+
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 1100px;
+      aspect-ratio: 16 / 9;
+      border: 2px solid rgba(255, 30, 30, 0.7);
+      box-shadow: 0 0 40px rgba(255, 0, 0, 0.5);
+      background: #000;
+    }
+
+    .video-wrapper iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .modal-controls {
+      margin-top: 18px;
+      display: flex;
+      gap: 14px;
+    }
+
+    .ctrl-btn {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #ffcccc;
+      background: rgba(30, 0, 0, 0.85);
+      border: 1px solid #ff3333;
+      padding: 10px 22px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .ctrl-btn:hover {
+      background: #cc0000;
+      color: #fff;
+    }
+
+    @media (max-width: 600px) {
+      .time-box {
+        min-width: 78px;
+        padding: 12px 14px;
+      }
+      #countdown {
+        gap: 10px;
+      }
+    }
+  </style>
 </head>
-<body class="flex items-center justify-center min-h-screen relative select-none">
+<body>
 
-    <!-- Fond image du monstre -->
-    <div class="bg-monster" aria-hidden="true"></div>
-    <!-- Vignette sombre -->
-    <div class="bg-vignette" aria-hidden="true"></div>
-    <!-- Canvas effets spéciaux (éclairs + braises) -->
-    <canvas id="fx-canvas" aria-hidden="true"></canvas>
-    <!-- Flash d'éclair -->
-    <div id="lightning-flash" aria-hidden="true"></div>
-    <!-- Lignes de scan discrètes -->
-    <div class="scanlines" aria-hidden="true"></div>
+  <div class="bg-image"></div>
+  <div class="overlay"></div>
+  <div id="flash"></div>
+  <canvas id="fx-canvas"></canvas>
 
-    <!-- Contenu Principal -->
-    <main class="relative z-10 w-full max-w-5xl px-4 py-8 flex flex-col items-center text-center">
+  <main class="container">
+    <h1>Rendez-vous sur Discord</h1>
+    <p class="subtitle">24 Décembre 2026 • 19h30</p>
 
-        <!-- Badge d'alerte discret -->
-        <div class="mb-5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-950/70 border border-red-600/50 shadow-[0_0_15px_rgba(255,30,30,0.3)] backdrop-blur-sm">
-            <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
-            <span class="text-xs sm:text-sm font-semibold tracking-[0.2em] text-red-300 uppercase">
-                Appel Général
-            </span>
-        </div>
+    <div id="countdown">
+      <div class="time-box">
+        <span id="days">00</span>
+        <small>Jours</small>
+      </div>
+      <div class="time-box">
+        <span id="hours">00</span>
+        <small>Heures</small>
+      </div>
+      <div class="time-box">
+        <span id="minutes">00</span>
+        <small>Minutes</small>
+      </div>
+      <div class="time-box">
+        <span id="seconds">00</span>
+        <small>Secondes</small>
+      </div>
+    </div>
 
-        <!-- Titre percutant -->
-        <h1 class="font-epic neon-title text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-wider text-white uppercase leading-tight mb-3">
-            Rendez-vous sur Discord
-        </h1>
+    <div id="reveal-section">
+      <button class="reveal-btn" id="open-video-btn">Lancer la révélation</button>
+    </div>
+  </main>
 
-        <!-- Sous-titre avec la date -->
-        <p class="text-base sm:text-xl md:text-2xl font-medium tracking-[0.15em] text-red-200/90 uppercase mb-10 sm:mb-12 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
-            24 décembre 2026 à 19h30
-        </p>
+  <!-- Lecteur YouTube plein écran -->
+  <div id="video-modal">
+    <div class="video-wrapper">
+      <iframe
+        id="yt-player"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowfullscreen>
+      </iframe>
+    </div>
+    <div class="modal-controls">
+      <button class="ctrl-btn" id="replay-btn">Rejouer</button>
+      <button class="ctrl-btn" id="close-btn">Fermer</button>
+    </div>
+  </div>
 
-        <!-- Bloc Compte à Rebours -->
-        <div id="countdown-container" class="w-full grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5 md:gap-6 max-w-4xl">
-            <!-- Jours -->
-            <div class="timer-card rounded-2xl p-4 sm:p-6 md:p-7 flex flex-col items-center justify-center">
-                <span id="days" class="font-timer neon-number text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-red-500 tabular-nums">00</span>
-                <span class="mt-2 text-xs sm:text-sm tracking-[0.25em] text-red-200/80 uppercase font-semibold">Jours</span>
-            </div>
+  <script>
+    // Date cible : 24 décembre 2026 à 19h30 (heure locale)
+    const targetDate = new Date('2026-12-23T19:30:00').getTime();
+    const youtubeEmbedUrl = 'https://www.youtube.com/embed/mKg-DiAwzyQ?autoplay=1&rel=0&modestbranding=1';
 
-            <!-- Heures -->
-            <div class="timer-card rounded-2xl p-4 sm:p-6 md:p-7 flex flex-col items-center justify-center">
-                <span id="hours" class="font-timer neon-number text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-red-500 tabular-nums">00</span>
-                <span class="mt-2 text-xs sm:text-sm tracking-[0.25em] text-red-200/80 uppercase font-semibold">Heures</span>
-            </div>
+    const daysEl = document.getElementById('days');
+    const hoursEl = document.getElementById('hours');
+    const minutesEl = document.getElementById('minutes');
+    const secondsEl = document.getElementById('seconds');
+    const countdownEl = document.getElementById('countdown');
+    const revealSection = document.getElementById('reveal-section');
 
-            <!-- Minutes -->
-            <div class="timer-card rounded-2xl p-4 sm:p-6 md:p-7 flex flex-col items-center justify-center">
-                <span id="minutes" class="font-timer neon-number text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-red-500 tabular-nums">00</span>
-                <span class="mt-2 text-xs sm:text-sm tracking-[0.25em] text-red-200/80 uppercase font-semibold">Minutes</span>
-            </div>
+    const videoModal = document.getElementById('video-modal');
+    const ytPlayer = document.getElementById('yt-player');
+    const openVideoBtn = document.getElementById('open-video-btn');
+    const replayBtn = document.getElementById('replay-btn');
+    const closeBtn = document.getElementById('close-btn');
 
-            <!-- Secondes -->
-            <div class="timer-card rounded-2xl p-4 sm:p-6 md:p-7 flex flex-col items-center justify-center">
-                <span id="seconds" class="font-timer neon-number text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-red-500 tabular-nums">00</span>
-                <span class="mt-2 text-xs sm:text-sm tracking-[0.25em] text-red-200/80 uppercase font-semibold">Secondes</span>
-            </div>
-        </div>
+    function updateCountdown() {
+      const now = Date.now();
+      const distance = targetDate - now;
 
-        <!-- Message affiché une fois le compte à rebours terminé -->
-        <div id="final-message" class="hidden w-full max-w-3xl mt-4 px-6 py-8 rounded-2xl bg-red-950/75 border-2 border-red-500 shadow-[0_0_50px_rgba(255,30,30,0.6)] backdrop-blur-md">
-            <p class="font-epic animate-epic-pulse text-2xl sm:text-4xl md:text-5xl font-black tracking-wider text-white uppercase leading-snug">
-                C'EST L'HEURE ! REJOIGNEZ DISCORD !
-            </p>
-        </div>
+      if (distance <= 0) {
+        countdownEl.style.display = 'none';
+        revealSection.style.display = 'flex';
+        clearInterval(timer);
+        return;
+      }
 
-        <!-- Note de bas de page discrète -->
-        <footer class="mt-10 sm:mt-14 text-xs sm:text-sm tracking-widest text-neutral-400/80 uppercase">
-            Soyez prêts • Heure locale (CET)
-        </footer>
-    </main>
+      const d = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const h = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const s = Math.floor((distance % (1000 * 60)) / 1000);
 
-    <script>
-        /* =========================================================
-           1. COMPTE À REBOURS (24 décembre 2026 à 19:30:00 CET)
-        ========================================================= */
-        const targetDate = new Date('2026-12-24T19:30:00+01:00').getTime();
+      daysEl.textContent = String(d).padStart(2, '0');
+      hoursEl.textContent = String(h).padStart(2, '0');
+      minutesEl.textContent = String(m).padStart(2, '0');
+      secondsEl.textContent = String(s).padStart(2, '0');
+    }
 
-        const daysEl = document.getElementById('days');
-        const hoursEl = document.getElementById('hours');
-        const minutesEl = document.getElementById('minutes');
-        const secondsEl = document.getElementById('seconds');
-        const countdownContainer = document.getElementById('countdown-container');
-        const finalMessage = document.getElementById('final-message');
+    const timer = setInterval(updateCountdown, 1000);
+    updateCountdown();
 
-        function padZero(num) {
-            return String(num).padStart(2, '0');
+    // Gestion du lecteur YouTube
+    openVideoBtn.addEventListener('click', () => {
+      ytPlayer.src = youtubeEmbedUrl;
+      videoModal.classList.add('active');
+    });
+
+    replayBtn.addEventListener('click', () => {
+      ytPlayer.src = '';
+      setTimeout(() => { ytPlayer.src = youtubeEmbedUrl; }, 50);
+    });
+
+    closeBtn.addEventListener('click', () => {
+      videoModal.classList.remove('active');
+      ytPlayer.src = ''; // Coupe le son immédiatement
+    });
+
+    // Effets visuels : Éclairs rouges + braises flottantes
+    const canvas = document.getElementById('fx-canvas');
+    const ctx = canvas.getContext('2d');
+    const flash = document.getElementById('flash');
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Braises
+    const embers = Array.from({ length: 55 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 2.5 + 0.6,
+      vx: (Math.random() - 0.5) * 0.6,
+      vy: -(Math.random() * 1.4 + 0.4),
+      alpha: Math.random() * 0.8 + 0.2
+    }));
+
+    // Éclairs
+    let bolts = [];
+
+    function createBolt(startX, startY, endY, branches = true) {
+      const points = [{ x: startX, y: startY }];
+      let x = startX;
+      let y = startY;
+      while (y < endY) {
+        x += (Math.random() - 0.5) * 45;
+        y += Math.random() * 35 + 15;
+        points.push({ x, y });
+        if (branches && Math.random() < 0.22) {
+          bolts.push({
+            points: createSubBolt(x, y, 4),
+            alpha: 0.85,
+            width: 1.5
+          });
         }
+      }
+      return points;
+    }
 
-        function updateCountdown() {
-            const now = Date.now();
-            const distance = targetDate - now;
+    function createSubBolt(x, y, steps) {
+      const pts = [{ x, y }];
+      let cx = x;
+      let cy = y;
+      for (let i = 0; i < steps; i++) {
+        cx += (Math.random() - 0.5) * 55;
+        cy += Math.random() * 30 + 10;
+        pts.push({ x: cx, y: cy });
+      }
+      return pts;
+    }
 
-            if (distance <= 0) {
-                countdownContainer.classList.add('hidden');
-                finalMessage.classList.remove('hidden');
-                return;
-            }
+    function triggerLightning() {
+      const startX = Math.random() * canvas.width;
+      bolts.push({
+        points: createBolt(startX, 0, canvas.height * (0.5 + Math.random() * 0.45)),
+        alpha: 1,
+        width: Math.random() * 2 + 2
+      });
+      flash.style.opacity = '1';
+      setTimeout(() => { flash.style.opacity = '0'; }, 90);
+    }
 
-            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+    setInterval(() => {
+      if (Math.random() < 0.55) triggerLightning();
+    }, 2200);
 
-            daysEl.textContent = padZero(days);
-            hoursEl.textContent = padZero(hours);
-            minutesEl.textContent = padZero(minutes);
-            secondsEl.textContent = padZero(seconds);
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Dessin des braises
+      embers.forEach(e => {
+        e.x += e.vx;
+        e.y += e.vy;
+        if (e.y < -10) {
+          e.y = canvas.height + 10;
+          e.x = Math.random() * canvas.width;
         }
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, ${Math.floor(Math.random() * 70 + 30)}, 20, ${e.alpha})`;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = '#ff2200';
+        ctx.fill();
+      });
 
-        updateCountdown();
-        setInterval(updateCountdown, 1000);
-
-        /* =========================================================
-           2. EFFETS VISUELS : BRAISES FLOTTANTES & ÉCLAIRS ROUGES
-        ========================================================= */
-        const canvas = document.getElementById('fx-canvas');
-        const ctx = canvas.getContext('2d');
-        const flashOverlay = document.getElementById('lightning-flash');
-
-        let width = canvas.width = window.innerWidth;
-        let height = canvas.height = window.innerHeight;
-
-        window.addEventListener('resize', () => {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-        });
-
-        // --- Braises / Particules rouges ---
-        const EMBER_COUNT = 55;
-        const embers = [];
-
-        function createEmber(randomY = false) {
-            return {
-                x: Math.random() * width,
-                y: randomY ? Math.random() * height : height + Math.random() * 40,
-                size: Math.random() * 2.8 + 0.8,
-                speedY: -(Math.random() * 1.1 + 0.35),
-                speedX: (Math.random() - 0.5) * 0.7,
-                alpha: Math.random() * 0.75 + 0.25,
-                flickerSpeed: Math.random() * 0.05 + 0.02,
-                phase: Math.random() * Math.PI * 2
-            };
+      // Dessin des éclairs
+      ctx.shadowBlur = 20;
+      ctx.shadowColor = '#ff0000';
+      bolts = bolts.filter(b => b.alpha > 0.02);
+      bolts.forEach(b => {
+        ctx.beginPath();
+        ctx.moveTo(b.points[0].x, b.points[0].y);
+        for (let i = 1; i < b.points.length; i++) {
+          ctx.lineTo(b.points[i].x, b.points[i].y);
         }
+        ctx.strokeStyle = `rgba(255, 80, 80, ${b.alpha})`;
+        ctx.lineWidth = b.width;
+        ctx.stroke();
 
-        for (let i = 0; i < EMBER_COUNT; i++) {
-            embers.push(createEmber(true));
-        }
+        ctx.strokeStyle = `rgba(255, 230, 230, ${b.alpha})`;
+        ctx.lineWidth = Math.max(1, b.width * 0.4);
+        ctx.stroke();
 
-        function drawEmbers() {
-            for (let i = 0; i < embers.length; i++) {
-                const e = embers[i];
-                e.x += e.speedX + Math.sin(e.phase) * 0.25;
-                e.y += e.speedY;
-                e.phase += e.flickerSpeed;
+        b.alpha -= 0.05;
+      });
 
-                const currentAlpha = e.alpha * (0.6 + 0.4 * Math.sin(e.phase));
+      requestAnimationFrame(animate);
+    }
 
-                ctx.save();
-                ctx.beginPath();
-                ctx.arc(e.x, e.y, e.size, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(255, ${Math.floor(40 + Math.random() * 55)}, 20, ${currentAlpha})`;
-                ctx.shadowColor = '#ff1e1e';
-                ctx.shadowBlur = 10;
-                ctx.fill();
-                ctx.restore();
-
-                if (e.y < -20 || e.x < -20 || e.x > width + 20) {
-                    embers[i] = createEmber(false);
-                }
-            }
-        }
-
-        // --- Éclairs rouges procéduraux ---
-        let activeBolts = [];
-
-        function generateBoltPath(x1, y1, x2, y2, displacement) {
-            if (displacement < 6) {
-                return [{ x: x1, y: y1 }, { x: x2, y: y2 }];
-            }
-            const midX = (x1 + x2) / 2 + (Math.random() - 0.5) * displacement;
-            const midY = (y1 + y2) / 2 + (Math.random() - 0.5) * displacement * 0.5;
-            const left = generateBoltPath(x1, y1, midX, midY, displacement / 1.85);
-            const right = generateBoltPath(midX, midY, x2, y2, displacement / 1.85);
-            return left.slice(0, -1).concat(right);
-        }
-
-        function spawnLightning() {
-            const startX = Math.random() * width;
-            const startY = 0;
-            const endX = startX + (Math.random() - 0.5) * (width * 0.35);
-            const endY = height * (0.55 + Math.random() * 0.4);
-
-            const mainPath = generateBoltPath(startX, startY, endX, endY, 140);
-            const branches = [];
-
-            // Création de 1 à 2 branches secondaires
-            const branchCount = Math.random() > 0.4 ? 2 : 1;
-            for (let b = 0; b < branchCount; b++) {
-                const idx = Math.floor(mainPath.length * (0.25 + Math.random() * 0.4));
-                const origin = mainPath[idx];
-                if (origin) {
-                    const bx = origin.x + (Math.random() - 0.5) * 220;
-                    const by = origin.y + Math.random() * 200 + 80;
-                    branches.push(generateBoltPath(origin.x, origin.y, bx, by, 70));
-                }
-            }
-
-            activeBolts.push({
-                mainPath,
-                branches,
-                life: 1.0,
-                decay: 0.045 + Math.random() * 0.03
-            });
-
-            // Déclencher le flash lumineux rouge subtil
-            flashOverlay.style.opacity = (0.35 + Math.random() * 0.35).toFixed(2);
-            setTimeout(() => {
-                flashOverlay.style.opacity = '0';
-            }, 90);
-        }
-
-        function drawBolts() {
-            for (let i = activeBolts.length - 1; i >= 0; i--) {
-                const bolt = activeBolts[i];
-
-                const drawPath = (path, lineWidth) => {
-                    if (path.length < 2) return;
-                    ctx.beginPath();
-                    ctx.moveTo(path[0].x, path[0].y);
-                    for (let j = 1; j < path.length; j++) {
-                        ctx.lineTo(path[j].x, path[j].y);
-                    }
-                    // Halo rouge externe
-                    ctx.strokeStyle = `rgba(255, 30, 30, ${bolt.life * 0.85})`;
-                    ctx.lineWidth = lineWidth * 3;
-                    ctx.shadowColor = '#ff1e1e';
-                    ctx.shadowBlur = 22;
-                    ctx.stroke();
-
-                    // Cœur blanc-rosé incandescent
-                    ctx.strokeStyle = `rgba(255, 220, 220, ${bolt.life})`;
-                    ctx.lineWidth = lineWidth;
-                    ctx.shadowBlur = 8;
-                    ctx.stroke();
-                };
-
-                ctx.save();
-                drawPath(bolt.mainPath, 2.2);
-                bolt.branches.forEach(branch => drawPath(branch, 1.1));
-                ctx.restore();
-
-                bolt.life -= bolt.decay;
-                if (bolt.life <= 0) {
-                    activeBolts.splice(i, 1);
-                }
-            }
-        }
-
-        // Boucle d'animation principale
-        function animate() {
-            ctx.clearRect(0, 0, width, height);
-            drawEmbers();
-            drawBolts();
-            requestAnimationFrame(animate);
-        }
-
-        // Planifier les éclairs périodiquement de façon naturelle
-        function scheduleLightning() {
-            const delay = 2200 + Math.random() * 4800;
-            setTimeout(() => {
-                spawnLightning();
-                // Double éclair occasionnel pour l'effet épique
-                if (Math.random() > 0.65) {
-                    setTimeout(spawnLightning, 180 + Math.random() * 200);
-                }
-                scheduleLightning();
-            }, delay);
-        }
-
-        window.onload = function () {
-            animate();
-            setTimeout(spawnLightning, 800);
-            scheduleLightning();
-        };
-    </script>
+    animate();
+  </script>
 </body>
 </html>
